@@ -22,9 +22,9 @@ export class HubSpotError extends Error {
     this.name = "HubSpotError";
   }
 
-  // 429 and 5xx are worth retrying; other 4xx mean the request itself is bad.
+  // HubSpot releases temporary record locks before our first retry.
   get retryable(): boolean {
-    return this.status === 429 || this.status >= 500;
+    return this.status === 423 || this.status === 429 || this.status >= 500;
   }
 }
 
