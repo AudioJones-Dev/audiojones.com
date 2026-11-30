@@ -165,6 +165,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      # Neon resolves the preview database branch from the local Git branch.
+      - name: Attach the pinned commit to the PR branch for Vercel
+        env:
+          PR_BRANCH: ${{ github.head_ref }}
+        run: git switch -c "$PR_BRANCH"
 
       - name: Enable Corepack
         run: corepack enable
