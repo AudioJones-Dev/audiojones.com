@@ -28,9 +28,9 @@ Hard rule:
 
 AJ Digital OS is the canonical CRM and operational control plane for this lifecycle. If AJ Digital OS owns, or is intended to own, CRM/client/project/onboarding/deliverable concepts, `audiojones-clean` must define handoff events and contracts instead of creating duplicate canonical tables for those concepts.
 
-Public-repo caution:
+Repository-content caution:
 
-`AJ-DIGITAL-OS-V1` is public at `https://github.com/AudioJones-Dev/AJ-DIGITAL-OS-V1.git`. No secrets, client data, credentials, private CRM exports, production database dumps, sensitive operational logs, or non-public deliverables should ever be committed there.
+`AJ-DIGITAL-OS-V1` (`https://github.com/AudioJones-Dev/AJ-DIGITAL-OS-V1.git`) has been private since 2026-12-13. No secrets, client data, credentials, private CRM exports, production database dumps, sensitive operational logs, or non-public deliverables should ever be committed there.
 
 ## Inspection Evidence
 
@@ -96,7 +96,7 @@ Inspected:
 Repo reference:
 
 - Local checkout: `C:\dev\AJ-DIGITAL-OS`
-- Public remote: `https://github.com/AudioJones-Dev/AJ-DIGITAL-OS-V1.git`
+- Private remote (since 2026-12-13): `https://github.com/AudioJones-Dev/AJ-DIGITAL-OS-V1.git`
 
 Findings:
 
@@ -107,7 +107,7 @@ Findings:
 - AJ Digital OS has client, mission, run, deliverable, asset, subscription, and client-agent schema surfaces in `sql/supabase-schema.sql`.
 - AJ Digital OS has deliverable lifecycle records, local output routing, approval transitions, and R2 client support.
 - AJ Digital OS already has a draft Portal to OS integration contract based on events and projections, not shared databases.
-- Because the remote is public, architecture docs may describe contracts and schema, but secrets, credentials, client data, private exports, and sensitive deliverables must remain out of the repo.
+- The remote was public until 2026-12-13 and its history should be treated as already copied, so architecture docs may describe contracts and schema, but secrets, credentials, client data, private exports, and sensitive deliverables must remain out of the repo.
 
 ## Current Truth
 
@@ -266,8 +266,8 @@ AJ Digital OS currently contains:
 - Dashboard UI components for clients, onboarding, deliverables, and client deliverables.
 - Draft Portal to OS integration contract based on events and projections.
 - Architecture docs naming AJ Digital OS as the operating system for workflow orchestration, diagnostics, approvals, attribution, dashboard, CRM, and local-first execution.
-- Public remote: `https://github.com/AudioJones-Dev/AJ-DIGITAL-OS-V1.git`.
-- Public-repo caution: no secrets, client data, credentials, private CRM exports, production database dumps, sensitive operational logs, or non-public deliverables belong in this repository.
+- Private remote (since 2026-12-13): `https://github.com/AudioJones-Dev/AJ-DIGITAL-OS-V1.git`.
+- Repository-content caution: no secrets, client data, credentials, private CRM exports, production database dumps, sensitive operational logs, or non-public deliverables belong in this repository.
 
 ### 2. Does AJ Digital OS already define client/project/deliverable lifecycle objects?
 
@@ -633,5 +633,5 @@ Constraints:
 - Preserve the rule that audiojones-clean owns public lead capture and diagnostics only.
 - Preserve the rule that AJ-DIGITAL-OS-V1 is CRM and operational truth.
 - Treat HubSpot as optional future external sync only, not canonical CRM truth.
-- AJ-DIGITAL-OS-V1 is public; do not include secrets, client data, credentials, private CRM exports, production dumps, or sensitive operational data.
+- AJ-DIGITAL-OS-V1 is private (since 2026-12-13), but still do not include secrets, client data, credentials, private CRM exports, production dumps, or sensitive operational data.
 ```
