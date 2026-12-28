@@ -16,6 +16,8 @@ const LEASE = "2 minutes";
 const MAX_ATTEMPTS = 8;
 // Minutes before attempt n+1 (index = attempts so far, 1-based).
 const BACKOFF_MINUTES = [0, 1, 5, 15, 60, 180, 720, 1440];
+// Just past the first backoff, so the retried row is already due.
+const FIRST_RETRY_MS = BACKOFF_MINUTES[1] * 60_000 + 5_000;
 
 type OutboxRow = {
   id: string;
@@ -97,10 +99,14 @@ export async function dispatchLeadOutbox(limit = 10): Promise<DispatchSummary> {
   return summary;
 }
 
-// Fast path after a submission so HubSpot updates within seconds; the cron
-// run is the safety net. Never throws: a failure here only delays delivery.
+// Fast path after a submission so HubSpot updates within seconds. It makes the
+// first retry itself because the cron run, the safety net for everything else,
+// is only hourly. Never throws: a failure here only delays delivery.
 export async function kickLeadOutbox(): Promise<void> {
   try {
+    const { retrying } = await dispatchLeadOutbox(5);
+    if (retrying === 0) return;
+    await new Promise<void>((resolve) => setTimeout(resolve, FIRST_RETRY_MS));
     await dispatchLeadOutbox(5);
   } catch (err) {
     console.warn("[lead-outbox] immediate dispatch failed; cron will retry", {

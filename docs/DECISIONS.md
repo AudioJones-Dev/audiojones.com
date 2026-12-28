@@ -503,3 +503,29 @@ approvals); this file and the matrix are prose.
   by this entry.
 - The crosswalk (`docs/strategy/OFFER-CROSSWALK.md`) now maps `offers.ts` to
   Airtable Offer IDs; open conflicts C-1 to C-3 are resolved in Airtable.
+
+## 2026-12-28 — The lead outbox cron runs hourly so the database can suspend
+
+**Status:** proposed; takes effect when the owner merges it. Changes only the
+schedule set in 2026-11-09 — Website leads hand off to HubSpot through a Neon
+outbox.
+
+**Decision:** The `/api/cron/lead-outbox` safety net runs hourly instead of
+every 5 minutes. A submission still dispatches its own hand-off at once, and
+now also makes the first retry itself, about a minute later, when HubSpot
+returns a temporary error.
+
+**Rationale:** Neon suspends an idle compute after 5 minutes. A query every
+5 minutes, usually against an empty outbox, kept the compute running almost
+all the time. An hourly check lets it suspend for most of each hour.
+
+**Consequences:**
+- A new lead still reaches HubSpot within seconds, or about a minute after one
+  temporary HubSpot error.
+- A hand-off that fails twice, or whose invocation is cut short, waits for the
+  next due hourly run instead of the next 5-minute run. The lead row and the
+  lead notification do not depend on the outbox.
+- `BACKOFF_MINUTES` values are minimum waits; the cron rounds them up to its
+  next run.
+- A new scheduled job that queries Neon should run well over 5 minutes apart,
+  or share this run, for the same reason.
