@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { dispatchLeadOutbox } from "../src/lib/outbox/dispatcher";
+import test, { type TestContext } from "node:test";
+import { dispatchLeadOutbox, kickLeadOutbox } from "../src/lib/outbox/dispatcher";
 
-test("a locked HubSpot note returns to pending and delivers on the next due attempt", async (t) => {
+// One due row whose HubSpot note is locked (423) on the first call only.
+function mockLockedNote(t: TestContext) {
   const previous = process.env;
   process.env = { ...previous };
   t.after(() => { process.env = previous; });
@@ -50,9 +51,29 @@ test("a locked HubSpot note returns to pending and delivers on the next due atte
     return Response.json({ fields: [], rows: [] });
   });
 
+  return { status: () => status, noteCalls: () => noteCalls };
+}
+
+test("a locked HubSpot note returns to pending and delivers on the next due attempt", async (t) => {
+  const outbox = mockLockedNote(t);
   assert.deepEqual(await dispatchLeadOutbox(1), { claimed: 1, delivered: 0, retrying: 1, failed: 0 });
-  assert.equal(status, "pending");
+  assert.equal(outbox.status(), "pending");
   assert.deepEqual(await dispatchLeadOutbox(1), { claimed: 1, delivered: 1, retrying: 0, failed: 0 });
-  assert.equal(status, "delivered");
-  assert.equal(noteCalls, 2);
+  assert.equal(outbox.status(), "delivered");
+  assert.equal(outbox.noteCalls(), 2);
+});
+
+test("a submission retries a locked note itself, without waiting for the cron run", async (t) => {
+  const outbox = mockLockedNote(t);
+  t.mock.method(console, "warn", () => {});
+  let waitedMs = 0;
+  t.mock.method(globalThis, "setTimeout", (done: () => void, ms: number) => {
+    waitedMs = ms;
+    queueMicrotask(done);
+  });
+
+  await kickLeadOutbox();
+  assert.equal(outbox.status(), "delivered");
+  assert.equal(outbox.noteCalls(), 2);
+  assert.ok(waitedMs > 60_000, "waits past the 1-minute backoff, or the row is not due yet");
 });
